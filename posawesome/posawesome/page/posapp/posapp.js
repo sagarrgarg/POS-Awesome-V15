@@ -1,3 +1,23 @@
+// Frappe v16 gives every desk page a permanent left sidebar (and a dock beside it), which v15
+// did not have, and POS is laid out to fill the whole screen. Hide them while POS is open and give
+// them back when the user leaves for another desk page. On v15 the selectors match nothing.
+const POSA_FULLSCREEN_CLASS = "posa-fullscreen";
+
+function posa_set_fullscreen(on) {
+	if (!document.getElementById("posa-fullscreen-style")) {
+		$("head").append(`<style id="posa-fullscreen-style">
+			body.${POSA_FULLSCREEN_CLASS} > .body-sidebar-container,
+			body.${POSA_FULLSCREEN_CLASS} > .dock {
+				display: none !important;
+			}
+			body.${POSA_FULLSCREEN_CLASS} > .main-section {
+				overflow: hidden;
+			}
+		</style>`);
+	}
+	document.body.classList.toggle(POSA_FULLSCREEN_CLASS, on);
+}
+
 // Include onscan.js
 frappe.pages["posapp"].on_page_load = async function (wrapper) {
 	var page = frappe.ui.make_app_page({
@@ -5,6 +25,10 @@ frappe.pages["posapp"].on_page_load = async function (wrapper) {
 		title: "POS Awesome",
 		single_column: true,
 	});
+
+	posa_set_fullscreen(true);
+	$(wrapper).on("show", () => posa_set_fullscreen(true));
+	$(wrapper).on("hide", () => posa_set_fullscreen(false));
 
 	this.page.$PosApp = new frappe.PosApp.posapp(this.page);
 
