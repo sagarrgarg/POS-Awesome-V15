@@ -60,7 +60,8 @@ def get_active_pos_profile(user=None):
     """Return the active POS profile for the given user."""
     user = user or frappe.session.user
     profile = frappe.db.get_value("POS Profile User", {"user": user}, "parent")
-    if not profile:
+    if not profile and frappe.get_meta("POS Settings").has_field("pos_profile"):
+        # ERPNext's POS Settings has no pos_profile field; v16 raises on unknown single fields.
         profile = frappe.db.get_single_value("POS Settings", "pos_profile")
     if not profile:
         return None

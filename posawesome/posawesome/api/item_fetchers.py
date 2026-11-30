@@ -26,9 +26,21 @@ def _cache_wrapper(store: Dict[int, Callable[..., Any]], ttl: Optional[int], fn:
     resolved_ttl = _resolve_cache_ttl(ttl)
     cached = store.get(resolved_ttl)
     if cached is None:
-        cached = redis_cache(ttl=resolved_ttl)(fn)
+        cached = _none_as_empty(redis_cache(ttl=resolved_ttl)(fn))
         store[resolved_ttl] = cached
     return cached
+
+
+def _none_as_empty(cached_fn: Callable[..., Any]) -> Callable[..., Any]:
+    """The fetchers below never return None, but Frappe's redis_cache can: when a parallel
+    request writes the key between its cache-miss read and its exists() check, it returns
+    None instead of calling the function. POS loads item batches in parallel, so this hits."""
+
+    def wrapper(*args, **kwargs):
+        result = cached_fn(*args, **kwargs)
+        return [] if result is None else result
+
+    return wrapper
 
 
 def _normalize_codes(codes: Iterable[str]) -> Tuple[str, ...]:
