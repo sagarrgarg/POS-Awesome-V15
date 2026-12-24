@@ -469,7 +469,7 @@ def update_invoice(data):
     # Ensure selected currency is preserved after set_missing_values
     if selected_currency:
         invoice_doc.currency = selected_currency
-        company_currency = frappe.get_cached_value("Company", invoice_doc.company, "default_currency")
+    company_currency = frappe.get_cached_value("Company", invoice_doc.company, "default_currency")
     price_list_currency = price_list_currency or company_currency
 
     conversion_rate = 1
