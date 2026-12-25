@@ -793,7 +793,10 @@ def delete_invoice(invoice):
     ):
         frappe.throw(_("This invoice {0} cannot be deleted").format(invoice))
 
-    frappe.delete_doc(doctype, invoice, force=1)
+    from posawesome.posawesome.api.invoice_numbers import remove_draft_invoice
+
+    if remove_draft_invoice(doctype, invoice, force=1) == "discarded":
+        return _("Invoice {0} Discarded: it keeps its number").format(invoice)
     return _("Invoice {0} Deleted").format(invoice)
 
 
@@ -1017,7 +1020,9 @@ def create_sales_invoice_from_order(sales_order):
 
 @frappe.whitelist()
 def delete_sales_invoice(sales_invoice):
-    frappe.delete_doc("Sales Invoice", sales_invoice)
+    from posawesome.posawesome.api.invoice_numbers import remove_draft_invoice
+
+    remove_draft_invoice("Sales Invoice", sales_invoice)
 
 
 @frappe.whitelist()

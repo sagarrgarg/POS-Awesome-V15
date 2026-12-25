@@ -236,8 +236,10 @@ class POSClosingShift(Document):
                 as_dict=1,
             )
 
+            from posawesome.posawesome.api.invoice_numbers import remove_draft_invoice
+
             for invoice in data:
-                frappe.delete_doc(doctype, invoice.name, force=1)
+                remove_draft_invoice(doctype, invoice.name, force=1)
 
     @frappe.whitelist()
     def get_payment_reconciliation_details(self):
